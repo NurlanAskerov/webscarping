@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lead Axtarış</title>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #111827;
+      --primary-hover: #1f2937;
+      --success: #16a34a;
+      --success-hover: #15803d;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(180deg, #f8fafc 0%, #eef2ff 100%);
+      color: var(--text);
+      padding: 16px;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .header {
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .header h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      line-height: 1.2;
+    }
+
+    .header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .main-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .toolbar {
+      padding: 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .search-input,
+    .count-select {
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      font-size: 15px;
+      outline: none;
+      background: #fff;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .count-select {
+      min-width: 140px;
+      cursor: pointer;
+    }
+
+    .search-input:focus,
+    .count-select:focus {
+      border-color: #9ca3af;
+      box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.06);
+    }
+
+    .button {
+      border: none;
+      border-radius: 14px;
+      padding: 14px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .button-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .button-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .button-success {
+      background: var(--success);
+      color: white;
+    }
+
+    .button-success:hover {
+      background: var(--success-hover);
+    }
+
+    .button-secondary {
+      background: white;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .button-secondary:hover {
+      background: #f9fafb;
+    }
+
+    .status-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .stats {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stat-box {
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      min-width: 110px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .content {
+      padding: 18px;
+    }
+
+    .empty-state {
+      border: 1px dashed var(--border);
+      border-radius: 18px;
+      padding: 28px;
+      text-align: center;
+      color: var(--muted);
+      background: #fafafa;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      display: none;
+    }
+
+    table {
+      width: 100%;
+      min-width: 900px;
+      border-collapse: collapse;
+      background: white;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 14px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+      font-size: 14px;
+    }
+
+    th {
+      background: #f9fafb;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    .name {
+      font-weight: 700;
+      margin-bottom: 6px;
+      line-height: 1.4;
+    }
+
+    a {
+      color: #2563eb;
+      text-decoration: none;
+      word-break: break-word;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .contact-link {
+      font-weight: 600;
+    }
+
+    .mobile-cards {
+      display: none;
+      gap: 12px;
+      flex-direction: column;
+    }
+
+    .mobile-card {
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: white;
+      padding: 14px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.04);
+    }
+
+    .mobile-card-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0 0 10px;
+      line-height: 1.4;
+    }
+
+    .mobile-item {
+      margin-bottom: 8px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .mobile-item strong {
+      display: inline-block;
+      min-width: 90px;
+    }
+
+    .loading {
+      opacity: 0.7;
+      pointer-events: none;
+    }
+
+    @media (max-width: 768px) {
+      body {
+        padding: 12px;
+      }
+
+      .header {
+        padding: 16px;
+      }
+
+      .header h1 {
+        font-size: 22px;
+      }
+
+      .toolbar {
+        padding: 14px;
+      }
+
+      .content {
+        padding: 14px;
+      }
+
+      .input-row {
+        flex-direction: column;
+      }
+
+      .button,
+      .count-select {
+        width: 100%;
+      }
+
+      .stats {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .stat-box {
+        min-width: 0;
+      }
+
+      .table-wrapper {
+        display: none !important;
+      }
+
+      .mobile-cards {
+        display: flex;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Lead Axtarış</h1>
+      <p>Bir söz yaz, say seç, axtarış et, nəticələri gör və Excel yüklə. Telefon nömrəsinə basanda WhatsApp, sosial linklərə basanda həmin səhifə açılır.</p>
+    </div>
+
+    <div class="main-card">
+      <div class="toolbar" id="toolbar">
+        <div class="input-row">
+          <input
+            id="queryInput"
+            class="search-input"
+            type="text"
+            placeholder="Məs: restoran, aptek, salon"
+          />
+
+          <select id="countSelect" class="count-select">
+            <option value="5">5 ədəd</option>
+            <option value="10" selected>10 ədəd</option>
+            <option value="20">20 ədəd</option>
+            <option value="50">50 ədəd</option>
+            <option value="100">100 ədəd</option>
+          </select>
+
+          <button class="button button-primary" id="searchBtn">Axtar</button>
+          <button class="button button-success" id="exportBtn">Excel yüklə</button>
+          <button class="button button-secondary" id="clearBtn">Təmizlə</button>
+        </div>
+
+        <div class="status-row">
+          <div class="status" id="status">Hazırdır</div>
+
+          <div class="stats">
+            <div class="stat-box">
+              <div class="stat-label">Toplam</div>
+              <div class="stat-value" id="totalCount">0</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Phone</div>
+              <div class="stat-value" id="phoneCount">0</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Instagram</div>
+              <div class="stat-value" id="instagramCount">0</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Social</div>
+              <div class="stat-value" id="socialCount">0</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div id="emptyState" class="empty-state">
+          Hələ nəticə yoxdur. Axtarış üçün yuxarıda bir söz yaz.
+        </div>
+
+        <div class="table-wrapper" id="tableWrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Ad</th>
+                <th>Əlaqə</th>
+                <th>Phone</th>
+                <th>Instagram</th>
+                <th>Facebook</th>
+                <th>TikTok</th>
+                <th>Ünvan</th>
+              </tr>
+            </thead>
+            <tbody id="resultBody"></tbody>
+          </table>
+        </div>
+
+        <div class="mobile-cards" id="mobileCards"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const WEBHOOK_URL = "https://araz-n8n-automation-bbfnb2g9cwagd3da.westeurope-01.azurewebsites.net/webhook/9e75db8e-8f15-405c-8d07-8435f52faba9";
+
+    let currentData = [];
+
+    const els = {
+      queryInput: document.getElementById("queryInput"),
+      countSelect: document.getElementById("countSelect"),
+      searchBtn: document.getElementById("searchBtn"),
+      exportBtn: document.getElementById("exportBtn"),
+      clearBtn: document.getElementById("clearBtn"),
+      status: document.getElementById("status"),
+      totalCount: document.getElementById("totalCount"),
+      phoneCount: document.getElementById("phoneCount"),
+      instagramCount: document.getElementById("instagramCount"),
+      socialCount: document.getElementById("socialCount"),
+      emptyState: document.getElementById("emptyState"),
+      tableWrapper: document.getElementById("tableWrapper"),
+      resultBody: document.getElementById("resultBody"),
+      mobileCards: document.getElementById("mobileCards"),
+      toolbar: document.getElementById("toolbar")
+    };
+
+    function setStatus(text) {
+      els.status.textContent = text;
+    }
+
+    function escapeHtml(text) {
+      return String(text || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function normalizePhoneForWhatsApp(phone) {
+      return String(phone || "").replace(/\D/g, "");
+    }
+
+    function getWhatsAppLink(phone) {
+      const normalized = normalizePhoneForWhatsApp(phone);
+      return normalized ? `https://wa.me/${normalized}` : "";
+    }
+
+    function normalizeApiResponse(result) {
+      const rows = Array.isArray(result)
+        ? result
+        : (Array.isArray(result?.data) ? result.data : []);
+
+      return rows.map(item => ({
+        name: item.name || item.title || "",
+        elaqe_vasitesi: item.elaqe_vasitesi || "",
+        phone: item.phone || "",
+        instagram: item.instagram || item.instagram_sehifesi || "",
+        facebook: item.facebook || "",
+        tiktok: item.tiktok || "",
+        address: item.address || "",
+        website: item.website || ""
+      }));
+    }
+
+    function updateStats(data) {
+      els.totalCount.textContent = data.length;
+      els.phoneCount.textContent = data.filter(x => x.phone).length;
+      els.instagramCount.textContent = data.filter(x => x.instagram).length;
+      els.socialCount.textContent = data.filter(x => x.facebook || x.tiktok).length;
+    }
+
+    function renderTable(data) {
+      if (!data.length) {
+        els.emptyState.style.display = "block";
+        els.tableWrapper.style.display = "none";
+        els.resultBody.innerHTML = "";
+        return;
+      }
+
+      els.emptyState.style.display = "none";
+      els.tableWrapper.style.display = "block";
+
+      els.resultBody.innerHTML = data.map(item => {
+        const whatsappLink = item.phone ? getWhatsAppLink(item.phone) : "";
+        const instagramLink = item.instagram || "";
+        const facebookLink = item.facebook || "";
+        const tiktokLink = item.tiktok || "";
+
+        return `
+          <tr>
+            <td>
+              <div class="name">${escapeHtml(item.name)}</div>
+            </td>
+
+            <td>
+              ${
+                item.phone
+                  ? `<a class="contact-link" href="${whatsappLink}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.elaqe_vasitesi || item.phone)}</a>`
+                  : item.instagram
+                    ? `<a class="contact-link" href="${instagramLink}" target="_blank" rel="noopener noreferrer">Instagram</a>`
+                    : item.facebook
+                      ? `<a class="contact-link" href="${facebookLink}" target="_blank" rel="noopener noreferrer">Facebook</a>`
+                      : item.tiktok
+                        ? `<a class="contact-link" href="${tiktokLink}" target="_blank" rel="noopener noreferrer">TikTok</a>`
+                        : "-"
+              }
+            </td>
+
+            <td>
+              ${
+                item.phone
+                  ? `<a href="${whatsappLink}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.phone)}</a>`
+                  : "-"
+              }
+            </td>
+
+            <td>
+              ${
+                instagramLink
+                  ? `<a href="${instagramLink}" target="_blank" rel="noopener noreferrer">Instagram</a>`
+                  : "-"
+              }
+            </td>
+
+            <td>
+              ${
+                facebookLink
+                  ? `<a href="${facebookLink}" target="_blank" rel="noopener noreferrer">Facebook</a>`
+                  : "-"
+              }
+            </td>
+
+            <td>
+              ${
+                tiktokLink
+                  ? `<a href="${tiktokLink}" target="_blank" rel="noopener noreferrer">TikTok</a>`
+                  : "-"
+              }
+            </td>
+
+            <td>${escapeHtml(item.address || "-")}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderMobileCards(data) {
+      if (!data.length) {
+        els.mobileCards.innerHTML = "";
+        return;
+      }
+
+      els.mobileCards.innerHTML = data.map(item => {
+        const whatsappLink = item.phone ? getWhatsAppLink(item.phone) : "";
+        const instagramLink = item.instagram || "";
+        const facebookLink = item.facebook || "";
+        const tiktokLink = item.tiktok || "";
+
+        return `
+          <div class="mobile-card">
+            <div class="mobile-card-title">${escapeHtml(item.name || "-")}</div>
+
+            <div class="mobile-item">
+              <strong>Əlaqə:</strong>
+              ${
+                item.phone
+                  ? `<a href="${whatsappLink}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.elaqe_vasitesi || item.phone)}</a>`
+                  : item.instagram
+                    ? `<a href="${instagramLink}" target="_blank" rel="noopener noreferrer">Instagram</a>`
+                    : item.facebook
+                      ? `<a href="${facebookLink}" target="_blank" rel="noopener noreferrer">Facebook</a>`
+                      : item.tiktok
+                        ? `<a href="${tiktokLink}" target="_blank" rel="noopener noreferrer">TikTok</a>`
+                        : "-"
+              }
+            </div>
+
+            <div class="mobile-item">
+              <strong>Phone:</strong>
+              ${
+                item.phone
+                  ? `<a href="${whatsappLink}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.phone)}</a>`
+                  : "-"
+              }
+            </div>
+
+            <div class="mobile-item">
+              <strong>Instagram:</strong>
+              ${
+                instagramLink
+                  ? `<a href="${instagramLink}" target="_blank" rel="noopener noreferrer">Aç</a>`
+                  : "-"
+              }
+            </div>
+
+            <div class="mobile-item">
+              <strong>Facebook:</strong>
+              ${
+                facebookLink
+                  ? `<a href="${facebookLink}" target="_blank" rel="noopener noreferrer">Aç</a>`
+                  : "-"
+              }
+            </div>
+
+            <div class="mobile-item">
+              <strong>TikTok:</strong>
+              ${
+                tiktokLink
+                  ? `<a href="${tiktokLink}" target="_blank" rel="noopener noreferrer">Aç</a>`
+                  : "-"
+              }
+            </div>
+
+            <div class="mobile-item">
+              <strong>Ünvan:</strong> ${escapeHtml(item.address || "-")}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderAll(data) {
+      updateStats(data);
+
+      if (!data.length) {
+        els.emptyState.style.display = "block";
+        els.tableWrapper.style.display = "none";
+        els.resultBody.innerHTML = "";
+        els.mobileCards.innerHTML = "";
+        return;
+      }
+
+      renderTable(data);
+      renderMobileCards(data);
+    }
+
+    async function searchData() {
+      const query = els.queryInput.value.trim();
+      const count = Number(els.countSelect.value);
+
+      if (!query) {
+        setStatus("Input boşdur");
+        return;
+      }
+
+      if (WEBHOOK_URL === "BURAYA_N8N_WEBHOOK_URL_YAZ") {
+        setStatus("Əvvəl WEBHOOK_URL hissəsini doldur");
+        return;
+      }
+
+      try {
+        setStatus("Axtarılır...");
+        els.toolbar.classList.add("loading");
+        els.searchBtn.disabled = true;
+        els.exportBtn.disabled = true;
+
+        const response = await fetch(WEBHOOK_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            data: query,
+            count: count
+          })
+        });
+
+        if (!response.ok) {
+          throw new Error("HTTP " + response.status);
+        }
+
+        const result = await response.json();
+        currentData = normalizeApiResponse(result);
+
+        renderAll(currentData);
+        setStatus(currentData.length + " nəticə tapıldı");
+      } catch (error) {
+        console.error(error);
+        currentData = [];
+        renderAll(currentData);
+        setStatus("Xəta baş verdi: " + error.message);
+      } finally {
+        els.toolbar.classList.remove("loading");
+        els.searchBtn.disabled = false;
+        els.exportBtn.disabled = false;
+      }
+    }
+
+    function exportExcel() {
+      if (!currentData.length) {
+        setStatus("Export üçün data yoxdur");
+        return;
+      }
+
+      const rows = currentData.map(item => ({
+        Name: item.name || "",
+        Elaqe: item.elaqe_vasitesi || "",
+        Phone: item.phone || "",
+        WhatsApp: item.phone ? getWhatsAppLink(item.phone) : "",
+        Instagram: item.instagram || "",
+        Facebook: item.facebook || "",
+        TikTok: item.tiktok || "",
+        Address: item.address || ""
+      }));
+
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Leads");
+      XLSX.writeFile(wb, "leads.xlsx");
+
+      setStatus("Excel yükləndi");
+    }
+
+    function clearAll() {
+      currentData = [];
+      els.queryInput.value = "";
+      els.countSelect.value = "10";
+      renderAll(currentData);
+      setStatus("Təmizləndi");
+    }
+
+    els.searchBtn.addEventListener("click", searchData);
+    els.exportBtn.addEventListener("click", exportExcel);
+    els.clearBtn.addEventListener("click", clearAll);
+
+    els.queryInput.addEventListener("keydown", function(event) {
+      if (event.key === "Enter") {
+        searchData();
+      }
+    });
+
+    renderAll(currentData);
+  </script>
+</body>
+</html>
